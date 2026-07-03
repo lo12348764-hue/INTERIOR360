@@ -3,6 +3,7 @@ import { portfolioItems, studioStats } from "../data/site";
 import { projects } from "../data/projects";
 import SiteLayout from "../layouts/SiteLayout.astro";
 
+
 const imageToSlug = Object.fromEntries(projects.map((p) => [p.image.replace("/images/channel/", ""), p.slug]));
 
 const firstStripImages = [
