@@ -228,10 +228,27 @@ const conceptCardContent = {
   </section>
 
   <section class="section">
-    <h2 class="section-title">Жилые пространства, аппартаменты</h2>
+    <p id="concepts" class="section-title projects-caption">Средовые и архитектурные концепции</p>
+    <div class="projects-strip secondary-projects-strip">
+      {conceptImages.map((imageName) => (
+        <a href={imageToSlug[imageName] ? `/portfolio/${imageToSlug[imageName]}/` : "/portfolio/"} class="card project-card decor-card">
+          <div class="media-frame">
+            <div class="media-motion">
+              <img class="media" src={`/images/channel/${imageName}`} alt="Средовые и архитектурные концепции" loading="lazy" />
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="kicker">{conceptCardContent[imageName]?.kicker ?? "Архитектурная концепция"}</p>
+            <h3 style="margin-top: 10px; font-size: 1.6rem;">{conceptCardContent[imageName]?.title ?? "Концепция"}</h3>
+            <p class="muted">{conceptCardContent[imageName]?.description ?? "Концептуальная архитектурная подача."}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+    <h2 id="living" class="section-title">Жилые пространства, аппартаменты</h2>
     <div class="projects-strip">
       {firstStripImages.map((imageName, index) => (
-        <a href="/portfolio/" class="card project-card decor-card">
+        <a href={imageToSlug[imageName] ? `/portfolio/${imageToSlug[imageName]}/` : "/portfolio/"} class="card project-card decor-card">
           <div class="media-frame">
             <div class="media-motion">
               <img
@@ -258,10 +275,10 @@ const conceptCardContent = {
         </a>
       ))}
     </div>
-    <p class="section-title projects-caption">Таунхаусы дуплексы модульные дома</p>
+    <p id="townhouses" class="section-title projects-caption">Таунхаусы дуплексы модульные дома</p>
     <div class="projects-strip secondary-projects-strip">
       {secondStripImages.map((imageName) => (
-        <a href="/portfolio/" class="card project-card decor-card">
+        <a href={imageToSlug[imageName] ? `/portfolio/${imageToSlug[imageName]}/` : "/portfolio/"} class="card project-card decor-card">
           <div class="media-frame">
             <div class="media-motion">
               <img
@@ -283,10 +300,10 @@ const conceptCardContent = {
         </a>
       ))}
     </div>
-    <p class="section-title projects-caption">Бренд-пространства, b2b, выставочные стенды, Дизайн шоурумов, pop-up пространства</p>
+    <p id="brand" class="section-title projects-caption">Бренд-пространства, b2b, выставочные стенды, Дизайн шоурумов, pop-up пространства</p>
     <div class="projects-strip secondary-projects-strip">
       {thirdStripImages.map((imageName) => (
-        <a href="/portfolio/" class="card project-card decor-card">
+        <a href={imageToSlug[imageName] ? `/portfolio/${imageToSlug[imageName]}/` : "/portfolio/"} class="card project-card decor-card">
           <div class="media-frame">
             <div class="media-motion">
               <img class="media" src={`/images/channel/${imageName}`} alt="Бренд-пространства и шоурумы" loading="lazy" />
@@ -300,10 +317,10 @@ const conceptCardContent = {
         </a>
       ))}
     </div>
-    <p class="section-title projects-caption">Мебель и предметы декора</p>
+    <p id="decor" class="section-title projects-caption">Мебель и предметы декора</p>
     <div class="projects-strip secondary-projects-strip">
       {decorImages.map((imageName) => (
-        <a href="/portfolio/" class="card project-card decor-card">
+        <a href={imageToSlug[imageName] ? `/portfolio/${imageToSlug[imageName]}/` : "/portfolio/"} class="card project-card decor-card">
           <div class="media-frame">
             <div class="media-motion">
               <img
@@ -318,23 +335,6 @@ const conceptCardContent = {
             <p class="kicker">{decorCardContent[imageName]?.kicker ?? "Детали интерьера"}</p>
             <h3 style="margin-top: 10px; font-size: 1.6rem;">{decorCardContent[imageName]?.title ?? "Мебель и декор"}</h3>
             <p class="muted">{decorCardContent[imageName]?.description ?? "Подборка визуальных акцентов для интерьерной подачи."}</p>
-          </div>
-        </a>
-      ))}
-    </div>
-    <p class="section-title projects-caption">Средовые и архитектурные концепции</p>
-    <div class="projects-strip secondary-projects-strip">
-      {conceptImages.map((imageName) => (
-        <a href="/portfolio/" class="card project-card decor-card">
-          <div class="media-frame">
-            <div class="media-motion">
-              <img class="media" src={`/images/channel/${imageName}`} alt="Средовые и архитектурные концепции" loading="lazy" />
-            </div>
-          </div>
-          <div class="card-body">
-            <p class="kicker">{conceptCardContent[imageName]?.kicker ?? "Архитектурная концепция"}</p>
-            <h3 style="margin-top: 10px; font-size: 1.6rem;">{conceptCardContent[imageName]?.title ?? "Концепция"}</h3>
-            <p class="muted">{conceptCardContent[imageName]?.description ?? "Концептуальная архитектурная подача."}</p>
           </div>
         </a>
       ))}
@@ -422,9 +422,9 @@ const conceptCardContent = {
 
   .project-card {
     min-width: 0;
-    height: 540px;
+    height: auto;
     display: grid;
-    grid-template-rows: minmax(0, 4fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
     text-decoration: none;
     color: inherit;
   }
@@ -449,15 +449,25 @@ const conceptCardContent = {
   }
 
   .project-card .media-frame {
-    height: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
     background: rgba(8, 11, 15, 0.82);
   }
 
+  .project-card .media-motion {
+    height: 100%;
+  }
+
   .project-card .media {
-    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     object-position: center;
-    transform: none;
-    padding: 18px;
+    padding: 0;
+    transform: scale(1.06) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0);
+    transform-origin: center;
+    will-change: transform;
   }
 
   .media-frame-static {
@@ -513,54 +523,54 @@ const conceptCardContent = {
   .project-card .media.media-lifted {
     padding: 0 !important;
     height: calc(100% + 110px);
-    transform: translateY(-110px) !important;
+    transform: translateY(-110px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
   }
 
   .project-card .media.media-lifted-strong {
     padding: 0 !important;
     height: calc(100% + 50px);
-    transform: translateY(-50px) !important;
+    transform: translateY(-50px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
   }
 
   .project-card .media.media-lifted-300 {
     padding: 0 !important;
     height: calc(100% + 185px);
-    transform: translateX(-3px) translateY(-185px) scale(1.08) !important;
+    transform: translateX(-3px) translateY(-185px) scale(1.08) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 
   .project-card .media.media-lifted-310 {
     padding: 0 !important;
     height: calc(100% + 195px);
-    transform: translateX(-3px) translateY(-195px) scale(1.08) !important;
+    transform: translateX(-3px) translateY(-195px) scale(1.08) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 
   .project-card .media.media-lifted-320 {
     padding: 0 !important;
     height: calc(100% + 205px);
-    transform: translateX(-3px) translateY(-205px) scale(1.08) !important;
+    transform: translateX(-3px) translateY(-205px) scale(1.08) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 
   .project-card .media.media-lifted-50 {
     padding: 0 !important;
     height: calc(100% + 70px);
-    transform: translateY(-70px) !important;
+    transform: translateY(-70px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 
   .project-card .media.media-lifted-50-wide {
     padding: 0 !important;
     height: calc(100% + 120px);
-    transform: translateX(-5px) translateY(-120px) scaleX(1.06) !important;
+    transform: translateX(-5px) translateY(-120px) scaleX(1.06) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 
   .project-card .media.media-lifted-150 {
     padding: 0 !important;
     height: calc(100% + 100px);
-    transform: translateY(-100px) !important;
+    transform: translateY(-100px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 
@@ -569,14 +579,14 @@ const conceptCardContent = {
     width: calc(100% + 23px);
     max-width: none;
     height: calc(100% + 100px);
-    transform: translateX(-18px) translateY(-100px) !important;
+    transform: translateX(-18px) translateY(-100px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 
   .project-card .media.media-lifted-100 {
     padding: 0 !important;
     height: calc(100% + 110px);
-    transform: translateY(-110px) !important;
+    transform: translateY(-110px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 
@@ -585,7 +595,7 @@ const conceptCardContent = {
     width: calc(100% + 20px);
     max-width: none;
     height: calc(100% + 120px);
-    transform: translateX(-20px) translateY(-120px) !important;
+    transform: translateX(-20px) translateY(-120px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 
@@ -594,7 +604,7 @@ const conceptCardContent = {
     width: calc(100% + 20px);
     max-width: none;
     height: calc(100% + 110px);
-    transform: translateX(-18px) translateY(-110px) !important;
+    transform: translateX(-18px) translateY(-110px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 
@@ -602,21 +612,21 @@ const conceptCardContent = {
     padding: 0 !important;
     width: calc(100% + 20px);
     max-width: none;
-    transform: translateX(-16px) !important;
+    transform: translateX(-16px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 
   .project-card .media.media-lifted-10 {
     padding: 0 !important;
     height: calc(100% + 20px);
-    transform: translateY(-20px) !important;
+    transform: translateY(-20px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 
   .project-card .media.media-scaled {
     padding: 0 !important;
     height: calc(100% + 100px);
-    transform: translateX(-3px) translateY(-100px) scale(1.08) !important;
+    transform: translateX(-3px) translateY(-100px) scale(1.08) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     transform-origin: center center;
   }
 

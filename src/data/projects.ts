@@ -88,7 +88,7 @@ export const projects = [
     year: "2024",
   },
   {
-    slug: "tyomnaya-launj zona",
+    slug: "tyomnaya-launzh-zona",
     title: "Тёмная лаунж-зона",
     category: "Гостиная",
     image: "/images/channel/2.1.jpg",

@@ -15,6 +15,16 @@ const siteUrl = Astro.site ?? new URL("https://interior360.example");
 const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
 const alternateLocale = locale === "ru" ? "en" : "ru";
 const alternatePath = locale === "ru" ? `/en${canonicalPath}` : canonicalPath.replace(/^\/en/, "") || "/";
+
+// «Портфолио» ведёт на конкретный проект, поэтому подсвечиваем пункт на всех страницах раздела
+const navActiveSections = ["/portfolio"];
+const isNavActive = (href: string) => {
+  const pathname = Astro.url.pathname;
+  if (pathname === href || pathname === `/en${href}`) return true;
+  return navActiveSections.some(
+    (section) => href.startsWith(`${section}/`) && (pathname.startsWith(section) || pathname.startsWith(`/en${section}`)),
+  );
+};
 ---
 
 <!DOCTYPE html>
@@ -1322,7 +1332,7 @@ const alternatePath = locale === "ru" ? `/en${canonicalPath}` : canonicalPath.re
         </div>
         <nav class="side-nav-links" aria-label="Боковая навигация">
           {navigation.map((item) => (
-            <a href={locale === "en" ? `/en${item.href}` : item.href} aria-current={Astro.url.pathname === item.href || Astro.url.pathname === `/en${item.href}` ? "page" : undefined}>
+            <a href={locale === "en" ? `/en${item.href}` : item.href} aria-current={isNavActive(item.href) ? "page" : undefined}>
               {t(`nav.${item.label.toLowerCase() === "главная" ? "home" : item.label.toLowerCase() === "услуги" ? "services" : item.label.toLowerCase() === "калькулятор" ? "calculator" : item.label.toLowerCase() === "о студии" ? "about" : item.label.toLowerCase() === "портфолио" ? "portfolio" : item.label.toLowerCase() === "блог" ? "blog" : item.label.toLowerCase() === "контакты" ? "contact" : ""}`)}
             </a>
           ))}
@@ -1341,7 +1351,7 @@ const alternatePath = locale === "ru" ? `/en${canonicalPath}` : canonicalPath.re
           </div>
           <nav class="nav" aria-label="Основная навигация">
             {navigation.map((item) => (
-              <a href={locale === "en" ? `/en${item.href}` : item.href} aria-current={Astro.url.pathname === item.href || Astro.url.pathname === `/en${item.href}` ? "page" : undefined}>
+              <a href={locale === "en" ? `/en${item.href}` : item.href} aria-current={isNavActive(item.href) ? "page" : undefined}>
                 {t(`nav.${item.label.toLowerCase() === "главная" ? "home" : item.label.toLowerCase() === "услуги" ? "services" : item.label.toLowerCase() === "калькулятор" ? "calculator" : item.label.toLowerCase() === "о студии" ? "about" : item.label.toLowerCase() === "портфолио" ? "portfolio" : item.label.toLowerCase() === "блог" ? "blog" : item.label.toLowerCase() === "контакты" ? "contact" : ""}`)}
               </a>
             ))}
@@ -1418,13 +1428,18 @@ const alternatePath = locale === "ru" ? `/en${canonicalPath}` : canonicalPath.re
         const cards = document.querySelectorAll(".card");
 
         cards.forEach((card) => {
-          if (card.classList.contains("project-card")) return;
+          const isProjectCard = card.classList.contains("project-card");
 
           const frame = card.querySelector(".media-frame");
           const media = frame?.querySelector(".media");
 
           if (!(frame instanceof HTMLElement) || !(media instanceof HTMLElement)) return;
           if (frame.hasAttribute("data-static-media")) return;
+
+          const customX = Number.parseFloat(frame.dataset.parallaxX ?? "");
+          const customY = Number.parseFloat(frame.dataset.parallaxY ?? "");
+          const strengthX = Number.isFinite(customX) ? customX : isProjectCard ? 16 : 72;
+          const strengthY = Number.isFinite(customY) ? customY : isProjectCard ? 20 : 82;
 
           let currentX = 0;
           let currentY = 0;
@@ -1468,8 +1483,8 @@ const alternatePath = locale === "ru" ? `/en${canonicalPath}` : canonicalPath.re
             const offsetY = event.clientY - rect.top;
             const normalizedX = (offsetX / rect.width) - 0.5;
             const normalizedY = (offsetY / rect.height) - 0.5;
-            const moveX = normalizedX * 72;
-            const moveY = normalizedY * 82;
+            const moveX = normalizedX * strengthX;
+            const moveY = normalizedY * strengthY;
 
             targetX = moveX;
             targetY = moveY;

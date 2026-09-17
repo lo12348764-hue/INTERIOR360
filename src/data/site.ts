@@ -1,6 +1,6 @@
 export const navigation = [
   { href: "/", label: "Главная" },
-  { href: "/portfolio/", label: "Портфолио" },
+  { href: "/portfolio/organicheskaya-bashnya/", label: "Портфолио" },
   { href: "/services/", label: "Услуги" },
   { href: "/calculator/", label: "Калькулятор" },
   { href: "/about/", label: "О студии" },

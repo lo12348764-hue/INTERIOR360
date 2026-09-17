@@ -1,8 +1,13 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { useTranslations } from "../../i18n";
+import { projectsEn } from "../../data/projects-en";
 
 const t = useTranslations("en");
+
+const imageToSlugEn = Object.fromEntries(
+  projectsEn.map((project) => [project.image.replace("/images/channel/", ""), project.slug]),
+);
 
 const firstStripImages = [
   "1.1.jpg",
@@ -68,7 +73,7 @@ const secondStripContent = {
   "2.10.jpg": { kicker: "Living Room", title: "Living room with fireplace", description: "Bright living room with fireplace, panoramic window and soft furniture in natural atmosphere." },
 };
 
-const thirdStripImages = ["3.1.jpg", "3.1.jpg", "3.1.jpg", "3.1.jpg", "3.1.jpg", "3.1.jpg", "3.1.jpg"];
+const thirdStripImages = ["3.1.jpg"];
 
 const decorImages = ["4.1.jpg", "4.2.jpg", "4.3.jpg", "4.4.jpg", "4.5.jpg", "4.6.jpg", "4.7.jpg", "4.8.jpg", "4.9.jpg", "4.10.jpg"];
 
@@ -120,10 +125,28 @@ const stats = [
   </section>
 
   <section class="section">
-    <h2 class="section-title">{t("home.title1")}</h2>
+    <p id="concepts" class="section-title projects-caption">{t("home.title5")}</p>
+    <div class="projects-strip secondary-projects-strip">
+      {conceptImages.map((imageName) => (
+        <a href={imageToSlugEn[imageName] ? `/en/portfolio/${imageToSlugEn[imageName]}/` : "/en/portfolio/"} class="card project-card decor-card">
+          <div class="media-frame">
+            <div class="media-motion">
+              <img class="media" src={`/images/channel/${imageName}`} alt="Environmental and architectural concepts" loading="lazy" />
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="kicker">{conceptCardContent[imageName]?.kicker ?? "Architectural Concept"}</p>
+            <h3 style="margin-top: 10px; font-size: 1.6rem;">{conceptCardContent[imageName]?.title ?? "Concept"}</h3>
+            <p class="muted">{conceptCardContent[imageName]?.description ?? "Conceptual architectural presentation."}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <h2 id="living" class="section-title">{t("home.title1")}</h2>
     <div class="projects-strip">
       {firstStripImages.map((imageName, index) => (
-        <a href="/en/portfolio/" class="card project-card decor-card">
+        <a href={imageToSlugEn[imageName] ? `/en/portfolio/${imageToSlugEn[imageName]}/` : "/en/portfolio/"} class="card project-card decor-card">
           <div class="media-frame">
             <div class="media-motion">
               <img
@@ -148,13 +171,11 @@ const stats = [
         </a>
       ))}
     </div>
-  </section>
 
-  <section class="section">
-    <h2 class="section-title">{t("home.title2")}</h2>
+    <p id="townhouses" class="section-title projects-caption">{t("home.title2")}</p>
     <div class="projects-strip secondary-projects-strip">
       {secondStripImages.map((imageName) => (
-        <a href="/en/portfolio/" class="card project-card decor-card">
+        <a href={imageToSlugEn[imageName] ? `/en/portfolio/${imageToSlugEn[imageName]}/` : "/en/portfolio/"} class="card project-card decor-card">
           <div class="media-frame">
             <div class="media-motion">
               <img
@@ -169,6 +190,57 @@ const stats = [
             <p class="kicker">{secondStripContent[imageName]?.kicker}</p>
             <h3 style="margin-top: 10px; font-size: 1.6rem;">{secondStripContent[imageName]?.title}</h3>
             <p class="muted">{secondStripContent[imageName]?.description}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <p id="brand" class="section-title projects-caption">{t("home.title3")}</p>
+    <div class="projects-strip secondary-projects-strip">
+      {thirdStripImages.map((imageName) => (
+        <a href={imageToSlugEn[imageName] ? `/en/portfolio/${imageToSlugEn[imageName]}/` : "/en/portfolio/"} class="card project-card decor-card">
+          <div class="media-frame">
+            <div class="media-motion">
+              <img class="media" src={`/images/channel/${imageName}`} alt="Brand spaces and showrooms" loading="lazy" />
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="kicker">Commercial Interior</p>
+            <h3 style="margin-top: 10px; font-size: 1.6rem;">Brand spaces and showrooms</h3>
+            <p class="muted">Selection of visual solutions for presentation and commercial spaces.</p>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <p id="decor" class="section-title projects-caption">{t("home.title4")}</p>
+    <div class="projects-strip secondary-projects-strip">
+      {decorImages.map((imageName) => (
+        <a href={imageToSlugEn[imageName] ? `/en/portfolio/${imageToSlugEn[imageName]}/` : "/en/portfolio/"} class="card project-card decor-card">
+          <div class="media-frame">
+            <div class="media-motion">
+              <img
+                class:list={[
+                  "media",
+                  imageName === "4.2.jpg" && "media-lifted",
+                  imageName === "4.3.jpg" && "media-lifted-300",
+                  imageName === "4.4.jpg" && "media-lifted-strong",
+                  imageName === "4.5.jpg" && "media-scaled",
+                  imageName === "4.6.jpg" && "media-lifted-310",
+                  imageName === "4.7.jpg" && "media-lifted-320",
+                  imageName === "4.8.jpg" || imageName === "4.10.jpg" ? "media-lifted-50" : "",
+                  imageName === "4.9.jpg" && "media-lifted-50-wide",
+                ]}
+                src={`/images/channel/${imageName}`}
+                alt="Furniture and decor items"
+                loading="lazy"
+              />
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="kicker">{decorCardContent[imageName]?.kicker ?? "Interior Details"}</p>
+            <h3 style="margin-top: 10px; font-size: 1.6rem;">{decorCardContent[imageName]?.title ?? "Furniture and decor"}</h3>
+            <p class="muted">{decorCardContent[imageName]?.description ?? "Selection of visual accents for interior presentation."}</p>
           </div>
         </a>
       ))}
@@ -242,9 +314,9 @@ const stats = [
 
   .project-card {
     min-width: 0;
-    height: 540px;
+    height: auto;
     display: grid;
-    grid-template-rows: minmax(0, 4fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
     text-decoration: none;
     color: inherit;
   }
@@ -256,6 +328,24 @@ const stats = [
 
   .project-card .media-frame {
     min-height: 0;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .project-card .media-motion {
+    height: 100%;
+  }
+
+  .project-card .media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    padding: 0;
+    transform: scale(1.06) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0);
+    transform-origin: center;
+    will-change: transform;
   }
 
   .project-card .card-body {
@@ -282,40 +372,98 @@ const stats = [
   }
 
   .project-card .media.media-lifted {
-    height: calc(100% + 78px);
-    transform: translateY(-78px) !important;
+    padding: 0 !important;
+    height: calc(100% + 110px);
+    transform: translateY(-110px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
+  }
+
+  .project-card .media.media-lifted-strong {
+    padding: 0 !important;
+    height: calc(100% + 50px);
+    transform: translateY(-50px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
   }
 
   .project-card .media.media-lifted-300 {
-    height: calc(100% + 132px);
-    transform: translateX(-2px) translateY(-132px) scale(1.05) !important;
+    padding: 0 !important;
+    height: calc(100% + 185px);
+    transform: translateX(-3px) translateY(-185px) scale(1.08) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
+    transform-origin: center center;
   }
 
-  .project-card .media.media-wide-20 {
-    width: calc(100% + 14px);
-    transform: translateX(-12px) !important;
+  .project-card .media.media-lifted-310 {
+    padding: 0 !important;
+    height: calc(100% + 195px);
+    transform: translateX(-3px) translateY(-195px) scale(1.08) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
+    transform-origin: center center;
+  }
+
+  .project-card .media.media-lifted-320 {
+    padding: 0 !important;
+    height: calc(100% + 205px);
+    transform: translateX(-3px) translateY(-205px) scale(1.08) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
+    transform-origin: center center;
+  }
+
+  .project-card .media.media-lifted-50 {
+    padding: 0 !important;
+    height: calc(100% + 70px);
+    transform: translateY(-70px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
+    transform-origin: center center;
+  }
+
+  .project-card .media.media-lifted-50-wide {
+    padding: 0 !important;
+    height: calc(100% + 120px);
+    transform: translateX(-5px) translateY(-120px) scaleX(1.06) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
+    transform-origin: center center;
+  }
+
+  .project-card .media.media-scaled {
+    padding: 0 !important;
+    height: calc(100% + 100px);
+    transform: translateX(-3px) translateY(-100px) scale(1.08) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
+    transform-origin: center center;
+  }
+
+  .project-card .media.media-lifted-10 {
+    padding: 0 !important;
+    height: calc(100% + 20px);
+    transform: translateY(-20px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
   }
 
   .project-card .media.media-lifted-100 {
-    height: calc(100% + 82px);
-    transform: translateY(-82px) !important;
+    padding: 0 !important;
+    height: calc(100% + 110px);
+    transform: translateY(-110px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
   }
 
   .project-card .media.media-lifted-150 {
-    height: calc(100% + 74px);
-    transform: translateY(-74px) !important;
+    padding: 0 !important;
+    height: calc(100% + 100px);
+    transform: translateY(-100px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
   }
 
   .project-card .media.media-lifted-150-wide {
-    width: calc(100% + 16px);
-    height: calc(100% + 74px);
-    transform: translateX(-12px) translateY(-74px) !important;
+    padding: 0 !important;
+    width: calc(100% + 23px);
+    max-width: none;
+    height: calc(100% + 100px);
+    transform: translateX(-18px) translateY(-100px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
   }
 
   .project-card .media.media-lifted-100-wide-left {
-    width: calc(100% + 14px);
-    height: calc(100% + 86px);
-    transform: translateX(-14px) translateY(-86px) !important;
+    padding: 0 !important;
+    width: calc(100% + 20px);
+    max-width: none;
+    height: calc(100% + 120px);
+    transform: translateX(-20px) translateY(-120px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
+  }
+
+  .project-card .media.media-wide-20 {
+    padding: 0 !important;
+    width: calc(100% + 20px);
+    max-width: none;
+    transform: translateX(-16px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
   }
 
   @media (max-width: 900px) {
@@ -325,7 +473,7 @@ const stats = [
     }
 
     .project-card {
-      height: 420px;
+      height: auto;
     }
   }
 
@@ -336,7 +484,7 @@ const stats = [
     }
 
     .project-card {
-      height: 380px;
+      height: auto;
     }
 
     .project-card .kicker {
@@ -354,35 +502,35 @@ const stats = [
 
     .project-card .media.media-lifted {
       height: calc(100% + 64px);
-      transform: translateY(-64px) !important;
+      transform: translateY(-64px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     }
 
     .project-card .media.media-lifted-300 {
       height: calc(100% + 108px);
-      transform: translateX(-2px) translateY(-108px) scale(1.05) !important;
+      transform: translateX(-2px) translateY(-108px) scale(1.05) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     }
 
     .project-card .media.media-lifted-100,
     .project-card .media.media-lifted-150 {
       height: calc(100% + 68px);
-      transform: translateY(-68px) !important;
+      transform: translateY(-68px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     }
 
     .project-card .media.media-lifted-150-wide {
       width: calc(100% + 12px);
       height: calc(100% + 68px);
-      transform: translateX(-10px) translateY(-68px) !important;
+      transform: translateX(-10px) translateY(-68px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     }
 
     .project-card .media.media-lifted-100-wide-left {
       width: calc(100% + 12px);
       height: calc(100% + 70px);
-      transform: translateX(-12px) translateY(-70px) !important;
+      transform: translateX(-12px) translateY(-70px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     }
 
     .project-card .media.media-wide-20 {
       width: calc(100% + 10px);
-      transform: translateX(-10px) !important;
+      transform: translateX(-10px) translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0) !important;
     }
   }
 </style>
