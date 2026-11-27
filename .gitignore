@@ -6,3 +6,7 @@ Thumbs.db
 *.log
 .snapshots/
 Archive.zip
+
+# локальные архивы и снимки проекта
+27.11.2026/
+*.zip

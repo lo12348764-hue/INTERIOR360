@@ -227,7 +227,37 @@ const conceptCardContent = {
     </button>
   </section>
 
-  <section class="section">
+    <section class="section panorama-section">
+    <p id="panoramas" class="section-title projects-caption">Панорамы для медитации</p>
+    <div class="projects-strip secondary-projects-strip">
+      <article class="card project-card pano-card" data-pano-href="/panoramas/#forest">
+        <div class="media-frame pano-card-frame">
+          <canvas class="pano-canvas-mini" data-pano-mini="/images/panoramas/thumb-forest.jpg" data-pano-yaw="0.9" tabindex="0" aria-label="Интерактивная панорама 360: лесная сцена"></canvas>
+          <span class="panorama-badge">360°</span>
+          <span class="pano-drag-hint">Крутите мышью</span>
+        </div>
+        <div class="card-body">
+          <p class="kicker">Средовая концепция · 360°</p>
+          <h3>Лесная панорама</h3>
+          <p class="muted">Мшистый купол со стеклянным световым окном в сосновом лесу, вид на горы и мягкий утренний свет.</p>
+        </div>
+      </article>
+      <article class="card project-card pano-card" data-pano-href="/panoramas/#elbrus">
+        <div class="media-frame pano-card-frame">
+          <canvas class="pano-canvas-mini" data-pano-mini="/images/panoramas/thumb-elbrus.jpg" tabindex="0" aria-label="Интерактивная панорама 360: горный рассвет на Эльбрусе"></canvas>
+          <span class="panorama-badge">360°</span>
+          <span class="pano-drag-hint">Крутите мышью</span>
+        </div>
+        <div class="card-body">
+          <p class="kicker">Природный ландшафт · 360°</p>
+          <h3>Эльбрус, рассвет</h3>
+          <p class="muted">Горное плато с валунами в травах, зубчатые вершины на горизонте и восходящее солнце.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+<section class="section">
     <p id="concepts" class="section-title projects-caption">Средовые и архитектурные концепции</p>
     <div class="projects-strip secondary-projects-strip">
       {conceptImages.map((imageName) => (
@@ -403,6 +433,92 @@ const conceptCardContent = {
     color: var(--accent);
     text-transform: lowercase;
     letter-spacing: 0.08em;
+  }
+
+  .pano-card-frame {
+    position: relative;
+  }
+
+  .pano-canvas-mini {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+  }
+
+  .pano-canvas-mini.is-dragging {
+    cursor: grabbing;
+  }
+
+  .pano-canvas-mini:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .pano-drag-hint {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(8, 11, 15, 0.58);
+    border: 1px solid var(--border);
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.56rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  .panorama-media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .panorama-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(8, 11, 15, 0.72);
+    border: 1px solid var(--border);
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .panorama-body {
+    display: grid;
+    gap: 6px;
+  }
+
+  .panorama-body .kicker {
+    margin: 0;
+  }
+
+  .panorama-body h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    line-height: 1.2;
+  }
+
+  .panorama-body .muted {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 740px) {
+    .panorama-frame {
+      aspect-ratio: 3 / 2;
+    }
   }
 
   .projects-strip {
@@ -794,5 +910,49 @@ const conceptCardContent = {
     }
   }
 </style>
+
+<script is:inline src="/scripts/pano-viewer.js"></script>
+<script is:inline>
+  (() => {
+    const canvases = [...document.querySelectorAll("[data-pano-mini]")];
+    if (!canvases.length || !window.PanoViewer) return;
+
+    const viewers = [];
+    canvases.forEach((canvas) => {
+      const card = canvas.closest("[data-pano-href]");
+      const href = card ? card.getAttribute("data-pano-href") : null;
+      const viewer = new window.PanoViewer(canvas, { fov: 82, sensitivity: 0.85 });
+      const startYaw = Number.parseFloat(canvas.dataset.panoYaw || "0");
+      viewer.yaw = startYaw;
+      viewer.targetYaw = startYaw;
+      viewer.load(canvas.dataset.panoMini);
+      viewers.push(viewer);
+
+      // drag вращает панораму, короткий клик — открывает полную страницу
+      let startX = 0, startY = 0, moved = 0;
+      canvas.addEventListener("pointerdown", (e) => { startX = e.clientX; startY = e.clientY; moved = 0; });
+      canvas.addEventListener("pointermove", (e) => {
+        moved = Math.max(moved, Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY));
+      });
+      canvas.addEventListener("pointerup", () => {
+        if (href && moved < 6) window.location.href = href;
+      });
+      canvas.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && href) {
+          e.preventDefault();
+          window.location.href = href;
+        }
+      });
+
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver((entries) => {
+          entries.forEach((entry) => viewer.setPaused(!entry.isIntersecting));
+        }, { rootMargin: "120px" }).observe(canvas);
+      }
+    });
+    window.__panoViewers = viewers;
+  })();
+</script>
+
 
 

@@ -1,0 +1,392 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+const panoramas = [
+  {
+    id: "forest",
+    title: "Лесная панорама",
+    kicker: "Средовая концепция · 360°",
+    description:
+      "Мшистый купол со стеклянным световым окном в сосновом лесу, вид на горы и мягкий утренний свет. Сцена для паузы и медитации.",
+    src: "/images/panoramas/pano-forest-3584.jpg",
+    thumb: "/images/panoramas/thumb-forest.jpg",
+  },
+  {
+    id: "elbrus",
+    title: "Эльбрус, рассвет",
+    kicker: "Природный ландшафт · 360°",
+    description:
+      "Горное плато с валунами в травах, зубчатые вершины на горизонте и восходящее солнце. Тихая панорама для восстановления.",
+    src: "/images/panoramas/pano-elbrus-3584.jpg",
+    thumb: "/images/panoramas/thumb-elbrus.jpg",
+  },
+];
+---
+
+<SiteLayout
+  title="Панорамы 360 | INTERIOR.360"
+  description="Интерактивные панорамы 360° для медитации: лесная средовая сцена и горный рассвет Эльбруса. Крутите мышью или пальцем прямо в браузере."
+  canonicalPath="/panoramas/"
+>
+  <section class="page-hero pano-hero">
+    <div>
+      <p class="eyebrow">Panoramas 360</p>
+      <h1>Панорамы 360</h1>
+      <p class="lead">
+        Интерактивные панорамы для медитации и настроя. Крутите мышью или пальцем, приближайте колесом — всё работает прямо в браузере, без плагинов.
+      </p>
+    </div>
+    <button class="hero-panel brief-panel-trigger" type="button" data-brief-open aria-haspopup="dialog" aria-controls="project-brief-modal">
+      <strong>Заказать панораму</strong>
+    </button>
+  </section>
+
+  <section class="section">
+    <div class="pano-tabs" role="tablist" aria-label="Панорамы">
+      {panoramas.map((pano, index) => (
+        <button
+          class="pano-tab"
+          type="button"
+          role="tab"
+          data-pano-tab={pano.id}
+          aria-selected={index === 0 ? "true" : "false"}
+        >
+          <img src={pano.thumb} alt="" loading="lazy" />
+          <span class="pano-tab-text">
+            <strong>{pano.title}</strong>
+            <span class="kicker">{pano.kicker}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <div class="pano-stage" data-pano-stage>
+      <canvas class="pano-canvas" data-pano-canvas tabindex="0" aria-label="Интерактивная панорама 360"></canvas>
+      <div class="pano-loader" data-pano-loader>Загружаю панораму…</div>
+      <noscript><p class="pano-noscript">Для просмотра панорамы нужен JavaScript.</p></noscript>
+      <div class="pano-controls">
+        <span class="pano-hint">Тяните мышью или пальцем · колесо — ближе/дальше</span>
+        <label class="pano-exp">
+          <span>Экспозиция</span>
+          <input type="range" min="-1.2" max="1.2" step="0.01" value="0" data-pano-exposure aria-label="Экспозиция" />
+          <output data-pano-exposure-out>0.0</output>
+        </label>
+        <button class="pano-btn" type="button" data-pano-fullscreen>На весь экран</button>
+        <button class="pano-btn" type="button" data-pano-reset>Сбросить вид</button>
+      </div>
+    </div>
+
+    <div class="pano-caption">
+      {panoramas.map((pano, index) => (
+        <article class="pano-meta" data-pano-meta={pano.id} hidden={index !== 0}>
+          <p class="kicker">{pano.kicker}</p>
+          <h2>{pano.title}</h2>
+          <p class="muted">{pano.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</SiteLayout>
+
+<script is:inline src="/scripts/pano-viewer.js"></script>
+<script is:inline define:vars={{ panoramas }}>
+  const canvas = document.querySelector("[data-pano-canvas]");
+  const loader = document.querySelector("[data-pano-loader]");
+  const tabs = [...document.querySelectorAll("[data-pano-tab]")];
+  const metas = [...document.querySelectorAll("[data-pano-meta]")];
+  const stage = document.querySelector("[data-pano-stage]");
+
+  const byId = (id) => panoramas.find((p) => p.id === id) || panoramas[0];
+
+  let viewer = null;
+  if (canvas && window.PanoViewer) {
+    viewer = new window.PanoViewer(canvas, {
+      onStatus: (state) => {
+        if (!loader) return;
+        if (state === "loading") {
+          loader.hidden = false;
+          loader.textContent = "Загружаю панораму…";
+        } else if (state === "ready") {
+          loader.hidden = true;
+        } else if (state === "error") {
+          loader.hidden = false;
+          loader.textContent = "Не удалось загрузить панораму";
+        } else if (state === "nogl") {
+          loader.hidden = false;
+          loader.textContent = "Браузер не поддерживает WebGL2 — обновите браузер";
+        }
+      },
+    });
+  } else if (loader) {
+    loader.textContent = "Не удалось запустить просмотр панорамы";
+  }
+
+  const activate = (id) => {
+    const pano = byId(id);
+    tabs.forEach((tab) => tab.setAttribute("aria-selected", tab.dataset.panoTab === pano.id ? "true" : "false"));
+    metas.forEach((meta) => { meta.hidden = meta.dataset.panoMeta !== pano.id; });
+    if (viewer) {
+      viewer.targetYaw = 0;
+      viewer.targetPitch = 0;
+      viewer.targetFov = 75;
+      viewer.yaw = 0;
+      viewer.pitch = 0;
+      viewer.load(pano.src);
+    }
+    if (history.replaceState) history.replaceState(null, "", `#${pano.id}`);
+  };
+
+  tabs.forEach((tab) => tab.addEventListener("click", () => activate(tab.dataset.panoTab)));
+  const exposureInput = document.querySelector("[data-pano-exposure]");
+  const exposureOut = document.querySelector("[data-pano-exposure-out]");
+  if (exposureInput && viewer) {
+    const applyExposure = () => {
+      const ev = parseFloat(exposureInput.value) || 0;
+      viewer.setExposure(ev);
+      if (exposureOut) exposureOut.textContent = (ev > 0 ? "+" : "") + ev.toFixed(1);
+    };
+    exposureInput.addEventListener("input", applyExposure);
+    applyExposure();
+  }
+  window.__panoViewer = viewer;
+
+  document.querySelector("[data-pano-reset]")?.addEventListener("click", () => {
+    if (!viewer) return;
+    viewer.targetYaw = 0;
+    viewer.targetPitch = 0;
+    viewer.targetFov = 75;
+  });
+  document.querySelector("[data-pano-fullscreen]")?.addEventListener("click", () => {
+    if (!stage) return;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else stage.requestFullscreen?.();
+  });
+
+  // первая панорама грузится всегда: с якорем — нужная, без якоря — первая
+  const idFromHash = () => (location.hash || "").replace("#", "");
+  activate(byId(idFromHash()).id);
+  window.addEventListener("hashchange", () => activate(byId(idFromHash()).id));
+</script>
+
+<style is:inline>
+  .pano-hero h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+
+  .pano-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .pano-tab {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 200ms ease, background 200ms ease;
+  }
+
+  .pano-tab img {
+    width: 96px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 3px;
+    display: block;
+  }
+
+  .pano-tab-text {
+    display: grid;
+    gap: 4px;
+  }
+
+  .pano-tab-text strong {
+    font-size: 0.95rem;
+  }
+
+  .pano-tab-text .kicker {
+    margin: 0;
+    font-size: 0.6rem;
+  }
+
+  .pano-tab:hover {
+    border-color: rgba(201, 169, 98, 0.5);
+  }
+
+  .pano-tab[aria-selected="true"] {
+    border-color: rgba(201, 169, 98, 0.8);
+    background: rgba(201, 169, 98, 0.06);
+  }
+
+  .pano-stage {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    min-height: 320px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #0a0e13;
+    touch-action: none;
+  }
+
+  .pano-stage:fullscreen {
+    aspect-ratio: auto;
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+  }
+
+  .pano-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    outline: none;
+  }
+
+  .pano-canvas.is-dragging {
+    cursor: grabbing;
+  }
+
+  .pano-canvas:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .pano-loader {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: rgba(8, 11, 15, 0.85);
+  }
+
+  .pano-loader[hidden] {
+    display: none;
+  }
+
+  .pano-noscript {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+  }
+
+  .pano-controls {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .pano-hint {
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+    background: rgba(8, 11, 15, 0.55);
+    border-radius: 999px;
+    padding: 6px 12px;
+  }
+
+  .pano-exp {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(8, 11, 15, 0.62);
+    color: var(--text);
+  }
+
+  .pano-exp span {
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .pano-exp input[type="range"] {
+    width: 120px;
+    accent-color: #c9a962;
+    cursor: pointer;
+  }
+
+  .pano-exp output {
+    min-width: 32px;
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .pano-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(8, 11, 15, 0.62);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 200ms ease, color 200ms ease;
+  }
+
+  .pano-btn:hover {
+    border-color: rgba(201, 169, 98, 0.7);
+    color: var(--accent);
+  }
+
+  .pano-caption {
+    margin-top: 22px;
+    max-width: 62ch;
+  }
+
+  .pano-meta h2 {
+    margin: 8px 0 10px;
+    font-size: clamp(1.4rem, 2.6vw, 2rem);
+  }
+
+  .pano-meta .kicker {
+    margin: 0;
+  }
+
+  .pano-meta .muted {
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  .pano-meta[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 740px) {
+    .pano-stage {
+      aspect-ratio: 4 / 3;
+      min-height: 260px;
+    }
+
+    .pano-hint {
+      display: none;
+    }
+  }
+</style>

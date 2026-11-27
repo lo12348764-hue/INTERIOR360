@@ -10,7 +10,7 @@ const extraFsAllow = [
 ].filter(Boolean);
 
 export default defineConfig({
-  site: "https://interior360.example",
+  site: "https://interior360.pro",
   integrations: [sitemap()],
   server: {
     host: true,
